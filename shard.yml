@@ -1,0 +1,5 @@
+name: glfw
+version: 0.1.0
+crystal: ">= 1.19.1"
+license: MIT
+description: GLFW 3.4 C bindings and type-oriented Crystal interfaces

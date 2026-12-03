@@ -8,9 +8,10 @@ describe GLFW do
       GLFW.run do |session|
         GLFW.window_hint(GLFW::WindowHint::ClientAPI, GLFW::ClientAPI::None)
         GLFW.window_hint(GLFW::WindowHint::Visible, false)
-        window = GLFW::Window.new(64, 48, "typed GLFW")
+        # Windows clamps titled windows to a minimum width of about 120 pixels.
+        window = GLFW::Window.new(320, 240, "typed GLFW")
         saved = window
-        window.size.should eq({64, 48})
+        window.size.should eq({320, 240})
         window.should_close?.should be_false
         window.should_close = true
         window.should_close?.should be_true

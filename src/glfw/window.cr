@@ -21,6 +21,17 @@ module GLFW
       @handle
     end
 
+    {% if flag?(:win32) %}
+      # Returns the window's Win32 `HWND` for native graphics APIs such as
+      # DXGI swapchains. The handle is borrowed: it stays valid until `#close`.
+      def win32_window : Pointer(Void)
+        hwnd = LibGLFW.get_win32_window(to_unsafe)
+        GLFW.check_error
+        raise Error.new("GLFW window has no Win32 handle") if hwnd.null?
+        hwnd
+      end
+    {% end %}
+
     protected def check
       session.check
       raise Error.new("GLFW window is closed") if closed?

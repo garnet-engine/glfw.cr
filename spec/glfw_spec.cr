@@ -110,3 +110,16 @@ end
     end
   end
 {% end %}
+
+{% if flag?(:darwin) %}
+  it "exposes the Cocoa NSWindow of a window for native AppKit integration" do
+    GLFW.run do
+      GLFW.window_hint(GLFW::WindowHint::ClientAPI, GLFW::ClientAPI::None)
+      GLFW.window_hint(GLFW::WindowHint::Visible, false)
+      window = GLFW::Window.new(64, 64)
+      window.cocoa_window.null?.should be_false
+      window.close
+      expect_raises(GLFW::Error) { window.cocoa_window }
+    end
+  end
+{% end %}

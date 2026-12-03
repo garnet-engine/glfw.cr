@@ -6,3 +6,10 @@
     fun get_win32_window = glfwGetWin32Window(window : Pointer(Window)) : Pointer(Void)
   end
 {% end %}
+
+{% if flag?(:darwin) %}
+  lib LibGLFW
+    # Returns the `NSWindow` of *window*, or null on error.
+    fun get_cocoa_window = glfwGetCocoaWindow(window : Pointer(Window)) : Pointer(Void)
+  end
+{% end %}

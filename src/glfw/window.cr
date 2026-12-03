@@ -32,6 +32,18 @@ module GLFW
       end
     {% end %}
 
+    {% if flag?(:darwin) %}
+      # Returns the window's `NSWindow` for native AppKit integration, such
+      # as reading tablet pressure from its events. The handle is borrowed:
+      # it stays valid until `#close`.
+      def cocoa_window : Pointer(Void)
+        handle = LibGLFW.get_cocoa_window(to_unsafe)
+        GLFW.check_error
+        raise Error.new("GLFW window has no Cocoa handle") if handle.null?
+        handle
+      end
+    {% end %}
+
     protected def check
       session.check
       raise Error.new("GLFW window is closed") if closed?

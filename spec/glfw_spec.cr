@@ -97,3 +97,16 @@ it "detaches an explicitly closed shared cursor from every window" do
     expect_raises(GLFW::Error, "closed") { first.cursor = cursor }
   end
 end
+
+{% if flag?(:win32) %}
+  it "exposes the Win32 HWND of a window for native graphics APIs" do
+    GLFW.run do
+      GLFW.window_hint(GLFW::WindowHint::ClientAPI, GLFW::ClientAPI::None)
+      GLFW.window_hint(GLFW::WindowHint::Visible, false)
+      window = GLFW::Window.new(64, 64)
+      window.win32_window.null?.should be_false
+      window.close
+      expect_raises(GLFW::Error) { window.win32_window }
+    end
+  end
+{% end %}

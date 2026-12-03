@@ -60,6 +60,7 @@ jobs:
 
       - name: Build and run the version example (glfw3.dll)
         run: |
+          mkdir -p bin
           crystal build examples/version.cr -o bin/version.exe
           ./bin/version.exe
 

@@ -45,7 +45,21 @@ Install GLFW 3.4 using the platform's package manager, then run from this direct
 crystal spec
 crystal build spec/api_compile.cr --no-codegen
 crystal run examples/window.cr
+crystal run examples/version.cr
 ```
+
+### Windows (MSVC)
+
+Crystal's Windows toolchain links against MSVC libraries. Download the prebuilt [GLFW 3.4 Windows binaries](https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.bin.WIN64.zip) (or install `glfw3:x64-windows` with vcpkg) and add the directory holding `glfw3dll.lib` and `glfw3.dll` (`lib-vc2022` in the zip, `installed/x64-windows/lib` plus `bin` with vcpkg) to `CRYSTAL_LIBRARY_PATH`, which on Windows uses `;` separators:
+
+```sh
+export CRYSTAL_LIBRARY_PATH="$(crystal env CRYSTAL_LIBRARY_PATH);C:\glfw-3.4.bin.WIN64\lib-vc2022"
+crystal build examples/version.cr -o bin/version.exe
+```
+
+By default `LibGLFW` links the `glfw3dll.lib` import library, and `crystal build` copies `glfw3.dll` next to the executable when it finds it in `CRYSTAL_LIBRARY_PATH` or `PATH`. Build with `-Dglfw_static` to link the static `glfw3.lib` (plus `user32`, `gdi32` and `shell32`) and ship no DLL. Other platforms link `glfw` as before. `GLFW.proc_address(name).pointer` (or `LibGLFW.get_proc_address`) gives OpenGL loaders such as gl.cr's `GL.load` a context-aware entry-point resolver; Windows needs one for everything newer than OpenGL 1.1.
+
+CI builds `examples/version.cr` against both the DLL and the static library on `windows-latest`, compiles the typed API fixture and runs the specs.
 
 The specs create hidden native windows and require a graphical desktop. The compile fixture instantiates typed APIs without modifying display gamma or fullscreen settings. Do not set `GLFW_EXERCISE_DESTRUCTIVE_API` for ordinary verification.
 

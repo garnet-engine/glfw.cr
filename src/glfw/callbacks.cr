@@ -73,14 +73,26 @@ module GLFW
 
     @refresh_callback : Proc(Nil)?
 
-    def on_refresh(&block : -> Nil)
+    def on_refresh(*, immediate : Bool = false, &block : -> Nil)
       check
       @refresh_callback = block
-      LibGLFW.set_window_refresh_callback(to_unsafe, LibGLFW::Windowrefreshfun.new do |handle|
-        if window = GLFW.session.windows[handle.address]?
-          window.session.enqueue { window.dispatch_refresh; nil }
-        end
-      end)
+      if immediate
+        LibGLFW.set_window_refresh_callback(to_unsafe, LibGLFW::Windowrefreshfun.new do |handle|
+          if window = GLFW.session.windows[handle.address]?
+            begin
+              window.dispatch_refresh
+            rescue ex
+              STDERR.puts "GLFW refresh callback error: #{ex.inspect_with_backtrace}"
+            end
+          end
+        end)
+      else
+        LibGLFW.set_window_refresh_callback(to_unsafe, LibGLFW::Windowrefreshfun.new do |handle|
+          if window = GLFW.session.windows[handle.address]?
+            window.session.enqueue { window.dispatch_refresh; nil }
+          end
+        end)
+      end
       GLFW.check_error
     end
 
@@ -164,16 +176,28 @@ module GLFW
 
     @framebuffer_size_callback : Proc(Int32, Int32, Nil)?
 
-    def on_framebuffer_size(&block : Int32, Int32 -> Nil)
+    def on_framebuffer_size(*, immediate : Bool = false, &block : Int32, Int32 -> Nil)
       check
       @framebuffer_size_callback = block
-      LibGLFW.set_framebuffer_size_callback(to_unsafe, LibGLFW::Framebuffersizefun.new do |handle, a0, a1|
-        if window = GLFW.session.windows[handle.address]?
-          value0 = a0
-          value1 = a1
-          window.session.enqueue { window.dispatch_framebuffer_size(value0, value1); nil }
-        end
-      end)
+      if immediate
+        LibGLFW.set_framebuffer_size_callback(to_unsafe, LibGLFW::Framebuffersizefun.new do |handle, a0, a1|
+          if window = GLFW.session.windows[handle.address]?
+            begin
+              window.dispatch_framebuffer_size(a0, a1)
+            rescue ex
+              STDERR.puts "GLFW framebuffer_size callback error: #{ex.inspect_with_backtrace}"
+            end
+          end
+        end)
+      else
+        LibGLFW.set_framebuffer_size_callback(to_unsafe, LibGLFW::Framebuffersizefun.new do |handle, a0, a1|
+          if window = GLFW.session.windows[handle.address]?
+            value0 = a0
+            value1 = a1
+            window.session.enqueue { window.dispatch_framebuffer_size(value0, value1); nil }
+          end
+        end)
+      end
       GLFW.check_error
     end
 
